@@ -82,12 +82,52 @@ export const ScenicCinemaWebsite: React.FC<ScenicCinemaWebsiteProps> = ({
   );
   const [activeFilm, setActiveFilm] = useState<ScenicFilm | null>(null);
   const [activePortal, setActivePortal] = useState<"academy" | "zeeai" | "contact" | null>(null);
+  const [introVisible, setIntroVisible] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      if (window.sessionStorage.getItem("zee-intro-seen") === "1") return false;
+      window.sessionStorage.setItem("zee-intro-seen", "1");
+    } catch {
+      // Keep the opening sequence available when browser storage is disabled.
+    }
+    return true;
+  });
+  const [introClosing, setIntroClosing] = useState(false);
+  const [introMuted, setIntroMuted] = useState(true);
+  const introVideoRef = useRef<HTMLVideoElement>(null);
 
   const modalOpen = Boolean(activeFilm || activePortal);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-scenic-mood", mood);
   }, [mood]);
+
+  useEffect(() => {
+    if (!introVisible) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [introVisible]);
+
+  const closeIntro = () => setIntroClosing(true);
+
+  const toggleIntroAudio = async () => {
+    const video = introVideoRef.current;
+    if (!video) return;
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    setIntroMuted(nextMuted);
+    if (!nextMuted) {
+      try {
+        await video.play();
+      } catch {
+        video.muted = true;
+        setIntroMuted(true);
+      }
+    }
+  };
 
   // Lock body scroll & close modal on Escape
   useEffect(() => {
@@ -131,6 +171,69 @@ export const ScenicCinemaWebsite: React.FC<ScenicCinemaWebsiteProps> = ({
         paused={modalOpen}
         onChapterChange={setActiveChapter}
       />
+
+      {introVisible && (
+        <div
+          className={`scenic-intro${introClosing ? " is-leaving" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Zeehad Haque opening sequence"
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && introClosing) {
+              setIntroVisible(false);
+            }
+          }}
+        >
+          <div className="scenic-intro-shell">
+            <div className="scenic-intro-copy scenic-intro-copy--left">
+              <span className="scenic-intro-kicker">THE DIRECTOR'S ENTRANCE</span>
+              <h1>
+                ZEEHAD
+                <em>HAQUE.</em>
+              </h1>
+              <p>Director · Writer · Cinematographer · Editor</p>
+              <span className="scenic-intro-location">INDEPENDENT FILMMAKER / BANGLADESH</span>
+            </div>
+
+            <div className="scenic-intro-frame">
+              <video
+                ref={introVideoRef}
+                className="scenic-intro-video"
+                src="https://d2ol7oe51mr4n9.cloudfront.net/user_3Imlk1fsuAR1ZpLu8sONWfKfXWQ/ce9fe320-661e-4c11-ba00-9581c49fa088.mp4"
+                autoPlay
+                playsInline
+                preload="auto"
+                muted={introMuted}
+                onEnded={closeIntro}
+              />
+              <span className="scenic-intro-frame-label">ORIGINAL OPENING FILM · 15 SEC</span>
+            </div>
+
+            <div className="scenic-intro-copy scenic-intro-copy--right">
+              <span className="scenic-intro-kicker">A NEW FRAME BEGINS</span>
+              <p className="scenic-intro-note">
+                A filmmaker's entrance.
+                <br />
+                Then, the world behind the frame.
+              </p>
+              <div className="scenic-intro-actions">
+                <button type="button" className="scenic-intro-sound" onClick={toggleIntroAudio}>
+                  {introMuted ? "ENABLE ORIGINAL AUDIO" : "MUTE AUDIO"}
+                </button>
+                <button type="button" className="scenic-intro-skip" onClick={closeIntro}>
+                  SKIP INTRO <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+              <span className="scenic-intro-location">GAZIPUR · BANGLADESH</span>
+            </div>
+          </div>
+          <div className="scenic-intro-footer">
+            <span>ZEEHAD HAQUE</span>
+            <span>THE FILMMAKER BEHIND THE FRAME</span>
+            <span>24 FPS · ORIGINAL FILE</span>
+          </div>
+        </div>
+      )}
 
       {/* Silent Right-Edge Elevation Chapter Rail */}
       <aside className="scenic-chapter-rail" aria-label="Visual Chapters">
