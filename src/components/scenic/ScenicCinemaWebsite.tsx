@@ -388,7 +388,7 @@ export const ScenicCinemaWebsite: React.FC<ScenicCinemaWebsiteProps> = ({
               <div className="scenic-portrait-frame">
                 <img
                   src={portraitSrc}
-                  alt="Zeehad Haque — Independent Filmmaker"
+                  alt="Zeehad Haque"
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
