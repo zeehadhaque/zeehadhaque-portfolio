@@ -548,7 +548,6 @@ export const LiquidPortfolio: React.FC<LiquidPortfolioProps> = ({
                   <IconPlay size={14} />
                   <span>Explore Film Vault ({films.length})</span>
                 </a>
-       </button>
                 <button
                   type="button"
                   className="lg-btn"
