@@ -1,88 +1,118 @@
 import React, { Suspense, lazy } from "react";
 import {
-  ScenicCinemaWebsite,
-  type ScenicFilm,
-  type ScenicUpcoming,
-  type ScenicLink,
-} from "../components/scenic/ScenicCinemaWebsite";
-import { InboxApp } from "./InboxApp";
+  LiquidPortfolio,
+  type PortfolioChannelLink,
+  type PortfolioUpcomingItem,
+} from "../components/liquid/LiquidPortfolio";
 import { videoArchive } from "../data/videoArchive";
 import { siteIdentity } from "../data/site";
+import { SITE_CONFIG } from "../data/siteConfig";
 import { toggleSpatialAudio } from "../utils/spatialAudio";
 
-import "../styles/scenic-cinema.css";
-import "../styles/castle-overlays.css";
-
-// Lazy-load heavy overlay panels to ensure initial bundle loads in milliseconds
+// Lazy-load /inbox and heavy interactive studio portals so initial load & first paint are instant
+const InboxApp = lazy(() =>
+  import("./InboxApp").then((m) => ({ default: m.InboxApp })),
+);
 const AcademyModal = lazy(() =>
-  import("../overlays/AcademyModal").then((m) => ({ default: m.AcademyModal }))
+  import("../overlays/AcademyModal").then((m) => ({ default: m.AcademyModal })),
 );
 const ZeeAIChatModal = lazy(() =>
-  import("../overlays/ZeeAIChatModal").then((m) => ({ default: m.ZeeAIChatModal }))
+  import("../overlays/ZeeAIChatModal").then((m) => ({ default: m.ZeeAIChatModal })),
 );
 const ContactModal = lazy(() =>
-  import("../overlays/ContactModal").then((m) => ({ default: m.ContactModal }))
+  import("../overlays/ContactModal").then((m) => ({ default: m.ContactModal })),
 );
 
-const UPCOMING_PROJECTS: ScenicUpcoming[] = [
+const UPCOMING_PROJECTS: readonly PortfolioUpcomingItem[] = [
   {
     number: "01",
     title: "GHURPAK (ঘুরপাক)",
     genre: "Psychological Thriller · Comedy",
+    status: "Screenplay Draft",
+    logline:
+      "A spiraling dark comedy thriller where a trivial deception entangles an unassuming protagonist in an inescapable web of suspicion.",
   },
   {
     number: "02",
     title: "ONUSONDHAN (অনুসন্ধান)",
     genre: "Thriller · Mystery · Comedy",
+    status: "Outline & Treatment",
+    logline:
+      "An unconventional investigator unravels an absurd yet menacing conspiracy through unconventional interrogation and deductive leaps.",
   },
   {
     number: "03",
     title: "শেষ বিকেল: The Last Meetup",
     genre: "Coming-of-Age · Friendship · Comedy Drama",
+    status: "Screenplay Development",
+    logline:
+      "On the final evening before parting ways, four lifelong friends navigate unresolved grief, laughter, and unspoken confessions.",
   },
   {
     number: "04",
     title: "শ্যামল দীপ (Shyamol Deep)",
     genre: "Slice-of-Life · Friendship · Adventure Drama",
+    status: "Concept & Narrative Map",
+    logline:
+      "An impromptu voyage to a remote riverine delta leads young souls to discover forgotten heritage and internal reconciliation.",
   },
   {
     number: "05",
     title: "প্রতিধ্বনি (Protiddhoni / Echo)",
     genre: "Literary · Psychological Drama",
+    status: "Screenplay Draft",
+    logline:
+      "The echoes of an ancestral guilt resurface through recurring dreams and mirror reflections, driving a scholar toward reckoning.",
   },
   {
     number: "06",
     title: "নক্ষত্রের ওপারে (Nakshatrer Opare)",
     genre: "Psychological Mystery · Supernatural",
+    status: "Screenplay Development",
+    logline:
+      "Beyond the constellations lies a boundary of human perception where celestial signs blur the demarcation between hallucination and reality.",
   },
   {
     number: "07",
     title: "ওই বাড়িটার সামনে যেও না (Don't Go There)",
     genre: "Mystery · Survival · Action · Psychological Suspense",
+    status: "Teaser Released",
+    logline:
+      "A forsaken ancestral mansion stands past the village line; those who cross its shadowed threshold must survive what watches from the dark.",
+    teaserVideoId: "Zoqn6CyBIzU",
   },
   {
     number: "08",
     title: "AUTOPSY",
     genre: "Thriller",
+    status: "Teaser Released",
+    logline:
+      "Within the cold metallic confines of a municipal morgue, a solitary forensic pathologist encounters anomalies that defy biological decay.",
+    teaserVideoId: "zBJNLNok3Pc",
   },
   {
     number: "09",
     title: "ELSEWHERE",
     genre: "Adda Noir · Mystery",
+    status: "In Development",
   },
   {
     number: "10",
     title: "ILLUSION",
     genre: "Psychological Mystery · Action · Crime · Thriller",
+    status: "Film Concept",
+    logline:
+      "A dialogue-free psychological concept exploring duality and the uncertain boundary between perception and reality.",
   },
   {
     number: "11",
     title: "PUSHPA: THE DARK SIDE OF THE KNIGHT",
     genre: "Psychological Mystery · Romance · Thriller",
+    status: "In Development",
   },
 ];
 
-const SANCTUARY_LINKS: ScenicLink[] = [
+const SANCTUARY_LINKS: readonly PortfolioChannelLink[] = [
   {
     id: "website",
     label: "Official Website",
@@ -94,6 +124,12 @@ const SANCTUARY_LINKS: ScenicLink[] = [
     label: "IMDb Profile",
     handle: "Zeehad Haque · nm19082308",
     url: "https://www.imdb.com/name/nm19082308/",
+  },
+  {
+    id: "imdb-shadow",
+    label: "IMDb — SHADOW / III",
+    handle: "Title · tt50571306",
+    url: "https://www.imdb.com/title/tt50571306/",
   },
   {
     id: "letterboxd",
@@ -138,6 +174,30 @@ const SANCTUARY_LINKS: ScenicLink[] = [
     url: "https://www.instagram.com/heyyfalgun/",
   },
   {
+    id: "medium",
+    label: "Medium",
+    handle: "@zeehadhaque",
+    url: "https://medium.com/@zeehadhaque",
+  },
+  {
+    id: "github",
+    label: "GitHub",
+    handle: "github.com/zeehadhaque",
+    url: "https://github.com/zeehadhaque",
+  },
+  {
+    id: "about",
+    label: "Filmmaker Profile",
+    handle: "/about/ · Biography & Works",
+    url: "/about/",
+  },
+  {
+    id: "epk",
+    label: "Electronic Press Kit",
+    handle: "/epk/ · Press & Festival Kit",
+    url: "/epk/",
+  },
+  {
     id: "gmail",
     label: "Gmail",
     handle: "zeehadhaque@gmail.com",
@@ -158,51 +218,63 @@ export function App() {
     window.location.pathname.replace(/\/+$/, "") === "/inbox";
 
   if (isInboxRoute) {
-    return <InboxApp />;
+    return (
+      <Suspense
+        fallback={
+          <div className="lg-modal-loading" aria-busy="true">
+            Opening Private Archive…
+          </div>
+        }
+      >
+        <InboxApp />
+      </Suspense>
+    );
   }
 
-  // Map all 8 verified films into ScenicFilm items
-  const scenicFilms: ScenicFilm[] = videoArchive.map((film) => ({
-    id: film.id,
-    title: film.displayTitle,
-    genre: film.genre,
-    year: film.year,
-    description: film.description,
-    youtubeId: film.videoId,
-    youtubeUrl: film.videoUrl,
-    thumbnail: film.thumbnail,
-    thumbnailFallback: film.officialThumbUrl,
-  }));
-
-  const manifestoText = `${siteIdentity.statement} ${siteIdentity.filmmakingApproach}`;
-
-  // 2. Mount ScenicCinemaWebsite on /
+  // 2. Mount Apple-Style Liquid Glass Portfolio on /
   return (
-    <ScenicCinemaWebsite
+    <LiquidPortfolio
       portraitSrc="/assets/images/profile/zeehad-haque.jpg"
-      bio={siteIdentity.biography}
-      manifesto={manifestoText}
-      films={scenicFilms}
+      locationPortraitSrc="/assets/images/profile/zeehad-obsidian-portrait.jpg"
+      identity={siteIdentity}
+      films={videoArchive}
+      monoliths={SITE_CONFIG.monoliths}
       upcoming={UPCOMING_PROJECTS}
       links={SANCTUARY_LINKS}
       renderAcademy={(onClose) => (
-        <Suspense fallback={<div className="scenic-modal-backdrop" aria-busy="true" />}>
+        <Suspense
+          fallback={
+            <div className="lg-modal-loading" aria-busy="true">
+              Loading Filmmaking Institute…
+            </div>
+          }
+        >
           <AcademyModal onClose={onClose} />
         </Suspense>
       )}
       renderZeeAI={(onClose) => (
-        <Suspense fallback={<div className="scenic-modal-backdrop" aria-busy="true" />}>
+        <Suspense
+          fallback={
+            <div className="lg-modal-loading" aria-busy="true">
+              Connecting ZEE AI…
+            </div>
+          }
+        >
           <ZeeAIChatModal onClose={onClose} />
         </Suspense>
       )}
       renderContact={(onClose) => (
-        <Suspense fallback={<div className="scenic-modal-backdrop" aria-busy="true" />}>
+        <Suspense
+          fallback={
+            <div className="lg-modal-loading" aria-busy="true">
+              Opening Direct Contact…
+            </div>
+          }
+        >
           <ContactModal onClose={onClose} />
         </Suspense>
       )}
-      onToggleAudio={(_enabled) => {
-        toggleSpatialAudio();
-      }}
+      onToggleAudio={() => toggleSpatialAudio()}
     />
   );
 }

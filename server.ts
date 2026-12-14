@@ -6,6 +6,7 @@ import { handleAcademyRequest } from "./src/server/academy";
 import { onRequestPost as handleChatPost } from "./functions/api/chat";
 import {
   onRequestGet as handleContactGet,
+  onRequestPatch as handleContactPatch,
   onRequestPost as handleContactPost,
 } from "./functions/api/contact";
 
@@ -80,6 +81,11 @@ async function startServer() {
       await sendWebResponse(webResponse, res);
       return;
     }
+    if (req.method === "PATCH") {
+      const webResponse = await handleContactPatch({ request: webRequest, env: process.env });
+      await sendWebResponse(webResponse, res);
+      return;
+    }
     res.status(405).json({ message: "Method not allowed." });
   });
 
@@ -107,6 +113,11 @@ async function startServer() {
       const aboutPath = path.join(distDir, "about", "index.html");
       if ((req.path === "/about" || req.path === "/about/") && fs.existsSync(aboutPath)) {
         res.sendFile(aboutPath);
+        return;
+      }
+      const epkPath = path.join(distDir, "epk", "index.html");
+      if ((req.path === "/epk" || req.path === "/epk/") && fs.existsSync(epkPath)) {
+        res.sendFile(epkPath);
         return;
       }
       res.sendFile(path.join(distDir, "index.html"));
