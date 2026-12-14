@@ -62,9 +62,6 @@ const THEME_LABELS: Record<LiquidThemeId, string> = {
   amber: "Amber",
 };
 
-const OPENING_VIDEO_URL =
-  "https://d2ol7oe51mr4n9.cloudfront.net/user_3Imlk1fsuAR1ZpLu8sONWfKfXWQ/ce9fe320-661e-4c11-ba00-9581c49fa088.mp4";
-
 /* Crisp 1.75px Apple-style inline icons (zero icon-bundle drift) */
 function IconPlay({ size = 15 }: { size?: number }) {
   return (
@@ -262,32 +259,7 @@ export const LiquidPortfolio: React.FC<LiquidPortfolioProps> = ({
   const [activeFilm, setActiveFilm] = useState<VideoRecord | null>(null);
   const [activePortal, setActivePortal] = useState<ActivePortalId>(null);
 
-  const [introOpen, setIntroOpen] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return false;
-    }
-    try {
-      if (window.sessionStorage.getItem("zee-intro-seen") === "1") return false;
-      window.sessionStorage.setItem("zee-intro-seen", "1");
-    } catch {
-      /* sessionStorage unavailable */
-    }
-    return true;
-  });
-  const [introClosing, setIntroClosing] = useState(false);
-  const [introMuted, setIntroMuted] = useState(true);
-  const introVideoRef = useRef<HTMLVideoElement>(null);
-
-  const overlayOpen = Boolean(activeFilm || activePortal || introOpen);
-
-  const closeIntro = useCallback(() => {
-    setIntroClosing(true);
-    window.setTimeout(() => {
-      setIntroOpen(false);
-      setIntroClosing(false);
-    }, 560);
-  }, []);
+  const overlayOpen = Boolean(activeFilm || activePortal);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-lg-theme", theme);
@@ -300,12 +272,8 @@ export const LiquidPortfolio: React.FC<LiquidPortfolioProps> = ({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (introOpen) {
-          closeIntro();
-        } else {
-          setActiveFilm(null);
-          setActivePortal(null);
-        }
+        setActiveFilm(null);
+        setActivePortal(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -313,29 +281,7 @@ export const LiquidPortfolio: React.FC<LiquidPortfolioProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [overlayOpen, introOpen, closeIntro]);
-
-  const replayIntro = useCallback(() => {
-    setIntroClosing(false);
-    setIntroMuted(true);
-    setIntroOpen(true);
-  }, []);
-
-  const toggleIntroSound = async () => {
-    const vid = introVideoRef.current;
-    if (!vid) return;
-    const nextMuted = !vid.muted;
-    vid.muted = nextMuted;
-    setIntroMuted(nextMuted);
-    if (!nextMuted) {
-      try {
-        await vid.play();
-      } catch {
-        vid.muted = true;
-        setIntroMuted(true);
-      }
-    }
-  };
+  }, [overlayOpen]);
 
   const handleCycleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
@@ -398,77 +344,6 @@ export const LiquidPortfolio: React.FC<LiquidPortfolioProps> = ({
         paused={overlayOpen}
         onChapterChange={setActiveChapter}
       />
-
-      {/* Original 15-Second Director's Entrance Film */}
-      {introOpen && (
-        <div
-          className={`lg-intro-overlay${introClosing ? " is-closing" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Zeehad Haque opening film sequence"
-        >
-          <div className="lg-intro-grid">
-            <div className="lg-intro-left">
-              <span className="lg-intro-kicker">THE DIRECTOR&apos;S ENTRANCE</span>
-              <h2 className="lg-intro-title">
-                ZEEHAD
-                <em>HAQUE.</em>
-              </h2>
-              <p className="lg-hero-roles" style={{ margin: "10px 0 8px" }}>
-                {identity.roles}
-              </p>
-              <span className="lg-intro-kicker">INDEPENDENT FILMMAKER · BANGLADESH</span>
-            </div>
-
-            <div className="lg-intro-video-vessel">
-              <video
-                ref={introVideoRef}
-                src={OPENING_VIDEO_URL}
-                autoPlay
-                playsInline
-                preload="auto"
-                muted={introMuted}
-                onEnded={closeIntro}
-              />
-              <span className="lg-intro-caption">ORIGINAL OPENING FILM · 15 SEC</span>
-            </div>
-
-            <div className="lg-intro-right">
-              <span className="lg-intro-kicker">A NEW FRAME BEGINS</span>
-              <p className="lg-intro-note">
-                A filmmaker&apos;s entrance.
-                <br />
-                Then, the world behind the frame.
-              </p>
-              <div className="lg-intro-actions">
-                <button
-                  type="button"
-                  className="lg-btn lg-btn--mono"
-                  onClick={toggleIntroSound}
-                >
-                  <IconSound on={!introMuted} />
-                  <span>{introMuted ? "Enable Audio" : "Mute Audio"}</span>
-                </button>
-                <button
-                  type="button"
-                  className="lg-btn lg-btn--primary lg-btn--mono"
-                  onClick={closeIntro}
-                >
-                  <span>Enter Portfolio</span>
-                  <IconArrowUpRight />
-                </button>
-              </div>
-              <span className="lg-intro-kicker">GAZIPUR · DHAKA · BANGLADESH</span>
-            </div>
-          </div>
-
-          <div className="lg-intro-footer">
-            <span>ZEEHAD HAQUE</span>
-            <span>THE FILMMAKER BEHIND THE FRAME</span>
-            <span>24 FPS · ORIGINAL FILE</span>
-          </div>
-        </div>
-      )}
 
       {/* Floating Liquid Glass Top Pill Navbar */}
       <header className="lg-header-shell">
@@ -673,14 +548,7 @@ export const LiquidPortfolio: React.FC<LiquidPortfolioProps> = ({
                   <IconPlay size={14} />
                   <span>Explore Film Vault ({films.length})</span>
                 </a>
-                <button
-                  type="button"
-                  className="lg-btn"
-                  onClick={replayIntro}
-                >
-                  <IconFilm size={15} />
-                  <span>Opening Reel (15s)</span>
-                </button>
+       </button>
                 <button
                   type="button"
                   className="lg-btn"
