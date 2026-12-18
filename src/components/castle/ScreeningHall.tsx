@@ -25,7 +25,7 @@ export function ScreeningHall({ onSelectVideo }: ScreeningHallProps) {
         </div>
         <h2 className="section-title">The Complete Video Archive</h2>
         <p className="section-subtitle">
-          All eight verified cinematic works, trailers, and teasers. Streamed natively in
+          All nine verified cinematic works, trailers, and teasers. Streamed natively in
           high fidelity with original titles, verified genres, and official artwork.
         </p>
 
@@ -50,7 +50,7 @@ export function ScreeningHall({ onSelectVideo }: ScreeningHallProps) {
             onClick={() => setFilter("trailers")}
             className={`filter-tab ${filter === "trailers" ? "active" : ""}`}
           >
-            Trailers & Teasers (4)
+            Trailers & Teasers (5)
           </button>
           <button
             type="button"
