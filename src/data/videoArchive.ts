@@ -163,7 +163,24 @@ export const videoArchive: readonly VideoRecord[] = [
     runtime: "Teaser",
     year: "2026",
     projectName: "DON'T GO THERE / ওই বাড়িটার সামনে যেও না"
-  }
+  },
+  {
+    id: "video-09",
+    videoId: "RFl2XJZPDbE",
+    originalTitle: "ZEW-SHAAN | Official Trailer | Zeehad Haque",
+    displayTitle: "ZEW-SHAAN — Official Trailer",
+    genre: "Psychological Horror / Supernatural Thriller",
+    contentType: "Trailer",
+    projectStatus: "Completed Short Film · Official Trailer",
+    thumbnail: "/assets/images/youtube-thumbnails/RFl2XJZPDbE.jpg",
+    officialThumbUrl: "https://i.ytimg.com/vi/RFl2XJZPDbE/hqdefault.jpg",
+    videoUrl: "https://youtu.be/RFl2XJZPDbE",
+    embedUrl: "https://www.youtube-nocookie.com/embed/RFl2XJZPDbE?rel=0&modestbranding=1",
+    description: "Three strangers wander through separate paths in a mysterious jungle, trapped in an endless cycle. As they encounter a mysterious young boy, reality begins to blur and an unsettling nightmare unfolds.",
+    runtime: "Trailer",
+    year: "2026",
+    projectName: "ZEW-SHAAN"
+  },
 ];
 
 export function getVideoById(id: string): VideoRecord | undefined {
